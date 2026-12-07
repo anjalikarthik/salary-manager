@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salary Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f3d33%22%2F%3E%3Cpath%20d%3D%22M92%20236L256%20100l164%20136%22%20fill%3D%22none%22%20stroke%3D%22%23e8b95b%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22324%22%20r%3D%22108%22%20fill%3D%22%23e8b95b%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%230f3d33%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M208%20278h96M208%20304h96M224%20278h30c42%200%2042%2056%200%2056h-30M224%20334l66%2052%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{--bg:#f1f4ef;--card:#fff;--ink:#14281f;--mut:#617268;--acc:#0f6b55;--accbg:#dcefe6;--warn:#b3361a;--warnbg:#fbe5df;--amb:#8a5a00;--ambbg:#fbefcf;--line:#dde5de;--hero:#0f3d33;--gold:#e8b95b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1713;--card:#14241f;--ink:#e5f0ea;--mut:#97ada3;--acc:#58d3b0;--accbg:#173a31;--warn:#ff9c85;--warnbg:#3a1d17;--amb:#f3c969;--ambbg:#3a3015;--line:#26403a;--hero:#12362e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1713;--card:#14241f;--ink:#e5f0ea;--mut:#97ada3;--acc:#58d3b0;--accbg:#173a31;--warn:#ff9c85;--warnbg:#3a1d17;--amb:#f3c969;--ambbg:#3a3015;--line:#26403a;--hero:#12362e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:80px}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:4px 0 12px}h2{font-size:17px;margin:0 0 8px}
+.hero{background:var(--hero);color:#f2efe6;border-radius:20px;padding:20px;margin-bottom:12px}
+.hero .n{font-family:Georgia,"Times New Roman",serif;font-size:34px;line-height:1.1;color:var(--gold);margin:4px 0}
+.hero .s{opacity:.85;font-size:14px}
+.hero{position:relative;overflow:hidden}.hero>.s,.hero>.n{padding-right:104px}.hero .art{position:absolute;right:8px;bottom:6px;line-height:0}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+#app.in .art{animation:drop .6s ease-out both}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.mut{color:var(--mut);font-size:14px}.warn{color:var(--warn)}.acc{color:var(--acc)}.b{font-weight:700}
+input[type=number],input[type=text],input[type=date],select{padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+input[type=number]{width:118px;text-align:right}input[type=text]{flex:1;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--card);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+.btn.o{background:none;color:var(--acc)}.btn.d{background:none;border-color:var(--warn);color:var(--warn)}.btn.sm{padding:7px 10px;font-size:14px;margin:0;white-space:nowrap}
+.x{border:0;background:none;color:var(--warn);font-size:22px;padding:0 6px;cursor:pointer}
+.it{padding:10px 0;border-bottom:1px solid var(--line)}.it:last-child{border-bottom:0}
+.r{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.pill{background:var(--accbg);color:var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.pill.w{background:var(--warnbg);color:var(--warn)}.pill.a{background:var(--ambbg);color:var(--amb)}
+.due{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:8px;border-left:5px solid var(--acc);background:var(--accbg)}
+.due.late{border-color:var(--warn);background:var(--warnbg)}.due.soon{border-color:var(--amb);background:var(--ambbg)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;padding:8px 0 9px;cursor:pointer}
+nav button svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:700}
+ul{margin:6px 0 0;padding-left:20px}li{margin-bottom:6px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{50%{transform:scale(1.25)}}
+#app.in>*{animation:rise .35s ease both}
+#app.in>*:nth-child(2){animation-delay:.05s}#app.in>*:nth-child(3){animation-delay:.1s}#app.in>*:nth-child(n+4){animation-delay:.15s}
+#app.in .bar i{transform-origin:left;animation:grow .7s ease-out both}
+.btn{transition:transform .12s}.btn:active{transform:scale(.96)}
+nav button.on svg{animation:pop .3s ease}
+.fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:var(--card);font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;z-index:10}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:20}
+.sheet{background:var(--card);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;animation:rise .25s ease}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));background:var(--hero);color:#f2efe6;padding:10px 16px;border-radius:20px;z-index:30;display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<button class="fab" id="fab" data-fab="1" aria-label="Add details" style="display:none">+</button><div id="sheet"></div><div class="toast" id="toast" role="status"></div>
+<script>
+const KEY="salaryManagerV2";
+const BLANK={name:"",salary:0,emergency:0,tab:"plan",setup:false,loans:[],items:[],cards:[],sip:{yrs:10,ret:12,step:5,amt:0},spend0:0,aiNames:false};
+const SAMPLE={loans:[{n:"Home loan",t:"emi",b:1500000,r:8.5,e:15000,x:0},{n:"Gold loan",t:"int",b:200000,r:9,p:5000}],
+items:[{n:"Groceries",a:5000,k:"m"},{n:"Mobile and Wi-Fi",a:1000,k:"m"},{n:"Electricity",a:2400,k:"b"},{n:"Gas",a:1800,k:"b"},{n:"Vehicle insurance",a:12000,k:"y"},{n:"School fees left",a:8000,k:"x",m:4}],
+cards:[{n:"Credit card",d:"",stmt:15000,min:750,plan:"full",emiAmt:0,emiLeft:0}]};
+const KINDS={m:"Every month",b:"Every 2 months",y:"Every year",x:"One-time"};
+const PLANS={full:"Pay in full",min:"Pay minimum only",emi:"Convert to EMI"};
+const IC={plan:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',loans:'<path d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',cards:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',invest:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+let S=JSON.parse(JSON.stringify(BLANK)),confirmReset=false,anim=false,qOpen=-1,lastSur=null,AI=null,aiChecked=false,aiQ="",aiAns="",aiBusy=false,sh=null,toastT=0;
+try{const r=localStorage.getItem(KEY);
+ if(r)S=Object.assign(S,JSON.parse(r));
+ else{const o=localStorage.getItem("salaryManagerV1");
+  if(o){const v=JSON.parse(o);S.salary=v.salary||0;S.emergency=v.emergency||0;S.setup=true;
+   S.loans=[{n:"Home loan",t:"emi",b:v.hl.bal,r:v.hl.rate,e:v.hl.emi,x:v.hl.extra||0}].concat((v.gl||[]).map(g=>({n:g.n,t:"int",b:g.a,r:v.glRate,p:v.glPay||0})));
+   S.items=(v.items||[]).map(i=>({n:i.n,a:i.a,k:/electric|gas/i.test(i.n)?"b":i.k,m:i.k=="x"?v.schoolMonths||3:undefined}))}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const R=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const mkey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)};
+const eq=i=>i.done?0:i.k=="m"?i.a:i.k=="b"?i.a/2:i.k=="y"?i.a/12:i.a/Math.max(1,i.m||1);
+const cardAmt=c=>c.plan=="emi"?c.emiAmt:c.plan=="min"?c.min:c.stmt;
+const iso=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+const adv=(d,m)=>{const dt=new Date(d+"T00:00");dt.setMonth(dt.getMonth()+m);return iso(dt)};
+const shortD=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const days=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00")-t)/864e5)};
+const per=(k,o)=>k=="loans"||k=="cards"?1:o.k=="m"?1:o.k=="b"?2:o.k=="y"?12:0;
+function dues(){const o=[];
+ S.loans.forEach((l,i)=>{if(l.d)o.push({k:"loans|"+i,n:l.n,a:l.t=="emi"?l.e:l.b*l.r/1200,d:l.d,w:5})});
+ S.items.forEach((l,i)=>{if(l.d&&!l.done)o.push({k:"items|"+i,n:l.n||"Bill",a:l.a,d:l.d,w:l.k=="y"?30:l.k=="x"?7:5})});
+ S.cards.forEach((l,i)=>{if(l.d)o.push({k:"cards|"+i,n:l.n,a:cardAmt(l),d:l.d,w:7})});
+ o.forEach(x=>x.dd=days(x.d));return o.sort((a,b)=>a.dd-b.dd)}
+function calc(){
+ const E=S.loans.filter(l=>l.t=="emi"),G=S.loans.filter(l=>l.t=="int"),K=k=>sum(S.items.filter(i=>i.k==k).map(eq));
+ const emi=sum(E.map(l=>l.e)),gp=sum(G.map(l=>l.b)),gi=sum(G.map(l=>l.b*l.r/1200)),cm=K("m"),cb=K("b"),cy=K("y"),cx=K("x"),cc=sum(S.cards.map(cardAmt)),
+ living=emi+gi+cm+cb+cy+cc,fixed=living+cx;
+ return{emi,gp,gi,cm,cb,cy,cx,cc,living,fixed,sur:S.salary-fixed,target:3*living}}
+function sim(bal,rate,pay){let mo=0,int=0;const r=rate/1200;
+ while(bal>0&&mo<600){const i=bal*r;if(pay<=i)return null;int+=i;bal=bal+i-pay;mo++}
+ return{mo,int}}
+const ym=mo=>(mo>=12?Math.floor(mo/12)+" yr ":"")+(mo%12)+" mo";
+const num=(p,v,s)=>`<input type="number" inputmode="decimal" min="0" step="${s||1}" value="${v||v===0?v:""}" data-p="${p}">`;
+const txt=(p,v,ph)=>`<input type="text" value="${esc(v)}" placeholder="${ph||""}" data-p="${p}">`;
+const dat=(p,v)=>`<input type="date" value="${v||""}" data-p="${p}">`;
+const lab=(l,i)=>`<div class="row"><span>${l}</span>${i}</div>`;
+function countUp(){const el=document.querySelector(".hero .n[data-v]");if(!el)return;const to=+el.dataset.v;
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches||lastSur===to){lastSur=to;return}
+ const from=lastSur===null?0:lastSur;lastSur=to;const t0=performance.now();
+ (function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=R(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function sipSuggest(c){if(!S.salary||c.sur<=0)return 0;
+ const pct=S.emergency<c.target?.1:c.gp>0?.2:.3,v=Math.min(c.sur*pct,S.salary*.15);
+ return v<500?0:Math.max(500,Math.round(v/500)*500)}
+function sipCard(c){const P=S.sip,sg=sipSuggest(c),amt=P.amt||sg,y=P.yrs||1,r=P.ret/1200;
+ let bal=0,inv=0,s=amt;for(let m=1;m<=y*12;m++){bal=bal*(1+r)+s;inv+=s;if(m%12==0)s*=1+P.step/100}
+ const real=bal/Math.pow(1.06,y),mx=Math.max(bal,1),
+ fund=y<3?"a liquid or short-term debt fund. Equity is too risky for under 3 years.":y<5?"a balanced advantage or hybrid fund.":"a direct-plan Nifty 50 index fund, with the SIP date a day or two after salary day.";
+ let h=`<div class="card"><h2>SIP planner</h2>`;
+ if(!S.salary)h+=`<div class="pill">Enter your salary on the Plan screen to get a suggested SIP.</div>`;
+ else if(!sg)h+=`<div class="pill w">There is no spare money for a SIP yet. Clear the monthly shortfall or build the emergency fund first.</div>`;
+ else h+=`<div class="pill">Suggested for your salary: <b>${R(sg)} a month</b>, about ${Math.round(sg/S.salary*100)}% of your salary. It is a small share of what is left after fixed payments, matched to your stage.</div><button class="btn sm o" data-sip="1">Use ${R(sg)}</button>`;
+ h+=lab("Monthly SIP (empty uses the suggestion)",num("sip.amt",P.amt||""))+lab("Years to invest",num("sip.yrs",P.yrs))+
+ lab("Expected return a year",`<select data-p="sip.ret">${[[8,"Cautious 8%"],[10,"Balanced 10%"],[12,"Growth 12%"]].map(o=>`<option value="${o[0]}" ${P.ret==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`)+lab("Raise SIP every year %",num("sip.step",P.step));
+ if(amt>0){if(S.salary&&amt>c.sur)h+=`<div class="pill w">This is more than what is left after fixed payments (${R(c.sur)}).</div>`;
+  h+=lab("Total you invest","<b>"+R(inv)+"</b>")+`<div class="bar"><i style="width:${inv/mx*100}%"></i></div>`+lab("Estimated value","<b class=\"acc\">"+R(bal)+"</b>")+`<div class="bar"><i style="width:100%"></i></div>`+lab("Estimated gain","<b>"+R(bal-inv)+"</b>")+lab("Worth in today’s money (6% inflation)","<b>"+R(real)+"</b>")+`<div class="mut">For ${y} years, consider ${fund}</div>`}
+ return h+`<div class="mut" style="margin-top:8px">These are estimates, not promises. Index funds can fall for months or years, so only invest money you won’t need soon.</div></div>`}
+const Q=["How much SIP is right for me?","Prepay loan or start SIP?","How big an emergency fund?","Can I buy gold now?"];
+function qAns(i,c){
+ if(i==0){const sg=sipSuggest(c);return sg?`About ${R(sg)} a month, or ${Math.round(sg/S.salary*100)}% of your salary. It stays small while you ${S.emergency<c.target?"build your emergency fund":c.gp>0?"clear gold loans":"grow savings"}. Raise it as your salary or spare money grows.`:"Add your salary and loans first, or clear the monthly shortfall. A SIP needs spare money every month."}
+ if(i==1){const L=S.loans.filter(l=>l.b>0).sort((a,b)=>b.r-a.r)[0];
+  if(!L)return "You have no loans listed, so a SIP is the next step after your emergency fund.";
+  return `Your costliest loan is ${esc(L.n)} at ${L.r}%. Loan interest is certain, while SIP returns are not. ${L.r>=9?"At this rate, pay extra on this loan first and keep only a small SIP going.":"At this rate you can split the money between a SIP and a little extra on the loan."} Build the emergency fund first either way.`}
+ if(i==2)return `Aim for ${R(c.target)} (3 months of fixed costs), then ${R(c.target*2)}. You have ${R(S.emergency)}${S.emergency<c.target?`, so ${R(c.target-S.emergency)} to go.`:". Well done."}`;
+ return c.gp>0?`Not yet. You still owe ${R(c.gp)} on gold loans, so clear them first. After that, put 5–10% of your savings into a Gold ETF or digital gold.`:"Yes, in small amounts. Keep gold to 5–10% of your savings, through a Gold ETF or digital gold."}
+function qCard(c){let h=`<div class="card"><h2>Related questions</h2><div class="mut">Tap a question. The answer uses your own numbers.</div><div style="margin-top:8px">`;
+ Q.forEach((q,i)=>h+=`<button class="btn sm ${qOpen==i?"":"o"}" style="margin:0 6px 6px 0" data-q="${i}">${q}</button>`);
+ h+=`</div>`;if(qOpen>=0)h+=`<div class="pill">${qAns(qOpen,c)}</div>`;return h+`</div>`}
+const money=w=>`<svg viewBox="0 0 120 100" width="${w}" height="${Math.round(w*100/120)}" aria-hidden="true"><g transform="rotate(-14 50 45)"><rect x="12" y="18" width="72" height="42" rx="5" fill="#2c7a5c"/><rect x="17" y="23" width="62" height="32" rx="3" fill="none" stroke="#8fd3b4" stroke-opacity=".6"/></g><g transform="rotate(-4 50 50)"><rect x="14" y="28" width="72" height="42" rx="5" fill="#3a9a74"/><rect x="19" y="33" width="62" height="32" rx="3" fill="none" stroke="#c6ecd9" stroke-opacity=".6"/></g><g transform="rotate(7 50 55)"><rect x="16" y="38" width="72" height="42" rx="5" fill="#4fb58a"/><rect x="21" y="43" width="62" height="32" rx="3" fill="none" stroke="#ffffff" stroke-opacity=".6"/><circle cx="52" cy="59" r="13" fill="#e8f7ef"/><path d="M46 54h12M46 59h12M49 54h4c6 0 6 8 0 8h-4M49 62l9 8" fill="none" stroke="#2c7a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>${[84,77,70].map((y,i)=>`<rect x="76" y="${y}" width="38" height="7" fill="#c99a3a"/><ellipse cx="95" cy="${y+7}" rx="19" ry="6" fill="#c99a3a"/><ellipse cx="95" cy="${y}" rx="19" ry="6" fill="#e8b95b"/>${i==2?`<ellipse cx="95" cy="${y}" rx="12" ry="3.5" fill="none" stroke="#c99a3a"/>`:""}`).join("")}</svg>`;
+const EX=["Can I afford a new loan?","How can I save more each month?","What should I pay first?"];
+const SH={bill:"Add a bill or insurance",loan:"Add a loan",card:"Add a credit card",spend:"Add monthly spending",save:"Add to emergency fund"};
+const fld=(id,l,t,v,x)=>`<div class="row"><label for="${id}">${l}</label>${x||`<input id="${id}" type="${t}" ${t=="number"?'inputmode="decimal" min="0" step="any"':""} value="${esc(v||"")}">`}</div>`;
+const sel=(id,l,o)=>fld(id,l,"",0,`<select id="${id}">${o}</select>`);
+const opt=m=>Object.keys(m).map(k=>`<option value="${k}">${m[k]}</option>`).join("");
+function renderSheet(){const el=document.getElementById("sheet");if(!sh){el.innerHTML="";return}
+ let h=`<div class="ov"><div class="sheet"><div class="r"><h2 style="margin:0;flex:1">${sh=="menu"?"What do you want to add?":SH[sh]}</h2><button class="x" data-sh="close" aria-label="Close">×</button></div>`;
+ if(sh=="menu")Object.keys(SH).forEach(k=>h+=`<button class="btn o" style="display:block;width:100%;text-align:left;margin:0 0 8px" data-sh="${k}">${SH[k]}</button>`);
+ else{
+  if(sh=="bill")h+=fld("f1","Name","text","")+fld("f2","Amount of one bill","number","")+sel("f3","How often",opt(KINDS))+fld("f4","Next due date","date","");
+  if(sh=="loan")h+=fld("f1","Name","text","")+sel("f3","Type",'<option value="emi">EMI loan (home, car, personal)</option><option value="int">Gold or interest-only loan</option>')+fld("f2","Amount owed","number","")+fld("f5","Interest rate %","number","")+fld("f6","EMI per month (EMI loans)","number","")+fld("f4","Next due date","date","");
+  if(sh=="card")h+=fld("f1","Card name","text","")+fld("f2","This month’s statement","number","")+fld("f6","Minimum due","number","")+sel("f3","How I pay",opt(PLANS))+fld("f4","Payment due date","date","");
+  if(sh=="spend")h+=fld("f1","What for","text","Other monthly spending")+fld("f2","Amount every month","number","");
+  if(sh=="save")h+=fld("f2","Amount to add","number","");
+  h+=`<button class="btn" data-sh="ok">Save</button>`}
+ el.innerHTML=h+`</div></div>`}
+function toast(m){const e=document.getElementById("toast");e.textContent=m;e.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>{e.style.display="none"},1800)}
+function doOk(){const g=i=>{const e=document.getElementById(i);return e?e.value:""},n=i=>parseFloat(g(i))||0;let msg="Added";
+ if(sh=="bill"){const k=g("f3");S.items.push({n:g("f1")||"Bill",a:n("f2"),k:k,d:g("f4"),m:k=="x"?3:undefined});S.tab="bills"}
+ else if(sh=="loan"){const t=g("f3");S.loans.push(t=="emi"?{n:g("f1")||"Loan",t:t,b:n("f2"),r:n("f5"),e:n("f6"),x:0,d:g("f4")}:{n:g("f1")||"Gold loan",t:t,b:n("f2"),r:n("f5"),p:0,d:g("f4")});S.tab="loans"}
+ else if(sh=="card"){S.cards.push({n:g("f1")||"Credit card",d:g("f4"),stmt:n("f2"),min:n("f6"),plan:g("f3"),emiAmt:0,emiLeft:0});S.tab="cards"}
+ else if(sh=="spend"){S.items.push({n:g("f1")||"Spending",a:n("f2"),k:"m",d:""});S.tab="bills"}
+ else if(sh=="save"){S.emergency+=n("f2");S.tab="plan";msg="Added to emergency fund"}
+ sh=null;anim=true;save();render();toast(msg)}
+function aiContext(c){const L=S.loans.filter(l=>l.b>0);
+ let t="Monthly take-home salary: "+R(S.salary)+"\nFixed payments per month: "+R(c.fixed)+" (loans "+R(c.emi+c.gi)+", credit cards "+R(c.cc)+", bills and set-asides "+R(c.cm+c.cb+c.cy+c.cx)+")\nLeft after fixed payments: "+R(c.sur)+"\nEmergency fund saved: "+R(S.emergency)+" of first target "+R(c.target)+"\nTotal loans owed: "+R(sum(L.map(l=>l.b)))+", highest loan rate: "+(L.length?Math.max(...L.map(l=>l.r))+"%":"none")+"\nSuggested SIP: "+R(sipSuggest(c));
+ if(S.aiNames)t+="\nLoans: "+S.loans.map(l=>l.n+" "+R(l.b)+" at "+l.r+"%").join("; ")+"\nBills: "+S.items.map(i=>i.n+" "+R(i.a)+" ("+KINDS[i.k]+")").join("; ")+"\nCards: "+S.cards.map(k=>k.n+" statement "+R(k.stmt)+", pays "+PLANS[k.plan]).join("; ");
+ return t}
+async function askNow(){const c=calc();if(!aiQ.trim()||aiBusy||!AI)return;aiBusy=true;aiAns="";render();
+ const prompt="You are a careful, friendly money helper for an Indian family. Use only the figures below. Amounts are in rupees. Answer in the same language as the question, in plain words, in under 150 words, with 2 to 4 short practical steps. Do not promise returns and do not recommend specific fund brands. If the question is not about money, say so politely.\n\nFigures:\n"+aiContext(c)+"\n\nQuestion: "+aiQ;
+ try{const r=await AI(prompt,{cache:false,onText:({text})=>{aiAns=text;const e=document.getElementById("aians");if(e)e.textContent=text}});aiAns=(r&&r.text)||aiAns}
+ catch(e){aiAns=e&&e.code=="not_granted"?"Permission was not given. Tap Ask again to allow it.":e&&e.code=="rate_limited"?"Too many questions for now. Try again in a minute.":"Sorry, no answer came back. Please try again."}
+ aiBusy=false;render()}
+function askCard(){
+ if(!AI)return aiChecked?`<div class="card"><h2>Ask Claude</h2><div class="mut">This works when you open the app inside claude.ai and allow it. It is not available in this view.</div></div>`:"";
+ return `<div class="card"><h2>Ask Claude</h2><div class="mut">Ask about your money in plain words. Only your totals are sent, not names.</div>
+ <div style="margin:8px 0">${EX.map((q,i)=>`<button class="btn sm o" style="margin:0 6px 6px 0" data-fill="${i}">${q}</button>`).join("")}</div>
+ <div class="r"><input type="text" id="askq" value="${esc(aiQ)}" placeholder="Type your question"><button class="btn sm" data-ask="1" ${aiBusy?"disabled":""}>Ask</button></div>
+ <label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-k="aiNames" ${S.aiNames?"checked":""}>Also send loan, bill and card names</label>
+ ${aiBusy||aiAns?`<div class="pill" id="aians" style="white-space:pre-wrap">${aiBusy&&!aiAns?"Thinking…":""}</div>`:""}
+ <div class="mut">Claude can make mistakes. This is not financial advice.</div></div>`}
+function render(){
+ const c=calc(),t=S.tab;let h="";
+ if(t=="plan"){
+  if(!S.setup){
+   h+=`<h1>Salary Manager</h1><div class="card"><div style="text-align:center">${money(150)}</div><h2>Welcome</h2><div class="mut">Add your salary, loans, bills and credit cards. Get a monthly plan and see which payments are due or late. Your data stays on this phone.</div>
+   <div class="r" style="margin-top:10px">${txt("name",S.name,"Your name")}</div><div class="r">${num("salary",S.salary)}<span class="mut">monthly take-home salary</span></div>
+   <div class="r">${num("spend0",S.spend0)}<span class="mut">all other monthly spending in total (food, travel, school and so on)</span></div>
+   <button class="btn" data-a="start">Start with my own details</button><button class="btn o" data-a="sample">See an example first</button></div>`}
+  else{
+  h+=`<h1>${S.name?"Hello, "+esc(S.name):"This month"}</h1>`;
+  h+=`<div class="hero"><div class="art">${money(100)}</div><div class="s">Left after fixed payments</div><div class="n" ${S.salary?`data-v="${Math.round(c.sur)}"`:""}>${S.salary?R(c.sur):"₹ –"}</div><div class="s">${S.salary?"Salary "+R(S.salary)+" · fixed payments "+R(c.fixed):"Enter your salary below"}</div></div>`;
+  if(!S.loans.length&&!S.cards.length&&S.items.filter(i=>i.n!="Other monthly spending").length==0)h+=`<div class="card"><h2>Next: add your payments</h2><div class="mut">Tap one to add it. You can add more any time with the + button.</div><div style="margin-top:8px"><button class="btn sm" data-sh="loan">Add a loan</button> <button class="btn sm o" data-sh="bill">Add a bill</button> <button class="btn sm o" data-sh="card">Add a credit card</button></div></div>`;
+  const D=dues().filter(x=>x.dd<0||x.dd<=x.w);
+  h+=`<div class="card"><h2>Payment alerts</h2>`;
+  if(D.length)D.forEach(x=>{const late=x.dd<0;h+=`<div class="due ${late?"late":"soon"}"><div><b>${esc(x.n)}</b><div class="mut">${R(x.a)} · due ${shortD(x.d)} · <b class="${late?"warn":""}">${late?-x.dd+" day"+(x.dd==-1?"":"s")+" late":x.dd==0?"due today":x.dd+" day"+(x.dd==1?"":"s")+" left"}</b></div></div><button class="btn sm" data-pay="${x.k}">Mark paid</button></div>`});
+  else h+=`<div class="pill">${dues().length?"All clear. Nothing is late or due soon.":"Add due dates on Loans, Bills and Cards to get alerts here."}</div>`;
+  h+=`<div class="mut">Alerts show when you open the app. Insurance gets a 30-day warning, other bills 5–7 days.</div></div>`;
+  if(S.salary){const seg=[["Loans",c.emi+c.gi,"var(--warn)"],["Credit cards",c.cc,"var(--amb)"],["Bills and set-asides",c.cm+c.cb+c.cy+c.cx,"var(--mut)"],["Left over",Math.max(c.sur,0),"var(--acc)"]],tot=sum(seg.map(x=>x[1]))||1;
+   h+=`<div class="card"><h2>Where your salary goes</h2><div style="display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px">${seg.map(x=>`<div style="width:${x[1]/tot*100}%;background:${x[2]}"></div>`).join("")}</div>`+seg.map(x=>`<div class="row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x[2]};margin-right:8px"></span>${x[0]}</span><b>${R(x[1])} · ${Math.round(x[1]/S.salary*100)}%</b></div>`).join("")+`</div>`}
+  h+=`<div class="card">${lab("<b>Monthly take-home salary</b>",num("salary",S.salary))}</div>`;
+  if(S.salary&&c.sur<0)h+=`<div class="pill w">Your fixed payments are ${R(-c.sur)} more than your salary. Cut spending or talk to your bank about the loans before investing.</div>`;
+  if(S.salary&&(c.emi+c.gi)>0){const p=(c.emi+c.gi)/S.salary*100;
+   h+=`<div class="pill ${p>40?"w":""}">Loan payments take ${p.toFixed(0)}% of your salary. A comfortable level is under 40%.</div>`}
+  const ef=c.target?Math.min(100,S.emergency/c.target*100):0;
+  h+=`<div class="card"><h2>Emergency fund</h2>${lab("Saved so far",num("emergency",S.emergency))}<div class="bar"><i style="width:${ef}%"></i></div><div class="mut">First target ${R(c.target)} (3 months of fixed costs). Later aim for ${R(c.target*2)} (6 months).</div></div>`;
+  if(S.salary&&c.sur>0){let st,why,al;
+   if(S.emergency<c.target){st="Stage 1: build the emergency fund";why="Without a cushion, one bad month pushes you to borrow again.";al=[["Emergency fund",.45],["Loan principal (gold or other)",.3],["SIP (index fund)",.1],["Personal spending",.15]]}
+   else if(c.gp>0){st="Stage 2: clear the gold loans";why="Gold loans usually cost more than a home loan and put your gold at risk.";al=[["Gold loan principal",.45],["SIP (index fund)",.2],["EMI loan prepayment",.1],["Personal spending",.25]]}
+   else{st="Stage 3: grow your savings";why="With little short-term debt, build wealth steadily.";al=[["EMI loan prepayment",.3],["SIP (index fund)",.3],["Gold ETF or digital gold",.1],["Emergency fund top-up",.1],["Personal spending",.2]]}
+   h+=`<div class="card"><h2>${st}</h2><div class="mut">${why}</div>`;
+   al.forEach(a=>h+=lab(a[0]+" ("+a[1]*100+"%)"+(/^SIP/.test(a[0])?` <button class="btn sm o" data-q="0">Plan SIP</button>`:""),"<b>"+R(c.sur*a[1])+"</b>"));h+=`</div>`}
+  const mk="chk-"+mkey();let ck={};try{ck=JSON.parse(localStorage.getItem(mk)||"{}")}catch(e){}
+  const list=[["Loan EMIs",c.emi],["Gold loan interest",c.gi],["Credit card payments",c.cc],["Monthly bills",c.cm],["Set aside: bills every 2 months",c.cb],["Set aside: yearly insurance",c.cy],["Set aside: one-time bills",c.cx]].filter(l=>l[1]>0);
+  h+=`<div class="card"><h2>Salary-day checklist</h2><div class="mut">Tick each item as you pay it. Resets every month.</div>`;
+  list.forEach((l,i)=>h+=`<div class="row"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-c="${mk}|${l[0]}" ${ck[l[0]]?"checked":""}>${l[0]}</label><b>${R(l[1])}</b></div>`);
+  h+=list.length?"":`<div class="mut">Add your loans, bills and cards to see the checklist.</div>`;h+=`</div>`+askCard()}}
+ if(t=="loans"){
+  h+=`<h1>Loans</h1>`;
+  if(!S.loans.length)h+=`<div class="pill">No loans added. Add one below, or skip this if you have none.</div>`;
+  S.loans.forEach((l,n)=>{const p="loans."+n+".";
+   h+=`<div class="card"><div class="r">${txt(p+"n",l.n,"Loan name")}<button class="x" data-del="loans|${n}" aria-label="Delete loan">×</button></div>`;
+   if(l.t=="emi"){const b=sim(l.b,l.r,l.e),e=sim(l.b,l.r,l.e+l.x);
+    h+=lab("Next EMI due date",dat(p+"d",l.d))+lab("Balance",num(p+"b",l.b))+lab("Interest rate %",num(p+"r",l.r,"0.05"))+lab("Monthly EMI",num(p+"e",l.e))+lab("Extra monthly prepayment",num(p+"x",l.x||""));
+    if(!b)h+=`<div class="pill w">The EMI is lower than the monthly interest. Check the balance, rate and EMI.</div>`;
+    else{h+=lab("Time left at this EMI","<b>"+ym(b.mo)+"</b>")+lab("Total interest","<b>"+R(b.int)+"</b>");
+     if(l.x>0&&e)h+=`<div class="pill">With ${R(l.x)} extra every month you finish ${ym(b.mo-e.mo)} sooner and save ${R(b.int-e.int)} in interest.</div>`}}
+   else{const g=sim(l.b,l.r,l.p+l.b*l.r/1200);
+    h+=lab("Next interest due date",dat(p+"d",l.d))+lab("Amount owed",num(p+"b",l.b))+lab("Interest rate %",num(p+"r",l.r,"0.1"))+lab("Monthly interest (estimate)",`<b class="warn">${R(l.b*l.r/1200)}</b>`)+lab("Principal I can pay each month",num(p+"p",l.p||""));
+    if(l.b>0&&g)h+=`<div class="pill">Paying ${R(l.p)} principal each month clears this in about ${ym(g.mo)}. Total interest ${R(g.int)}.</div>`}
+   h+=`</div>`});
+  h+=`<div class="card"><button class="btn" data-add="emi">+ Add EMI loan</button><button class="btn o" data-add="int">+ Add gold or interest-only loan</button>
+  <div class="mut">An EMI loan has a fixed monthly instalment (home, car, personal). A gold loan usually charges interest each month and repays the principal later. Use the rate on your loan paper. Repo-linked home loan rates change when the RBI changes the repo rate, so update the rate then.</div></div>
+  <div class="card"><h2>Which to pay first?</h2><ul><li>Pay gold and other high-rate loans first.</li><li>Then prepay the home loan, since the interest you save is guaranteed.</li><li>Under the old tax regime, home loan interest (up to ₹2 lakh) and principal (within the ₹1.5 lakh 80C limit) give tax relief. Check with a CA.</li></ul><button class="btn sm o" data-q="1" style="margin-top:8px">Prepay loan or start SIP?</button></div>`}
+ if(t=="bills"){
+  h+=`<h1>Bills and insurance</h1><div class="pill">Enter <b>one bill</b> and how often it comes. Add the next due date to get alerts. Insurance renewals (health, car, bike, scooter) go here as “Every year”.</div><div class="card">`;
+  if(!S.items.length)h+=`<div class="mut">No bills yet. Add your first one below.</div>`;
+  S.items.forEach((i,n)=>{const p="items."+n+".";
+   h+=`<div class="it"><div class="r">${txt(p+"n",i.n,"Bill name")}<button class="x" data-del="items|${n}" aria-label="Delete bill">×</button></div>
+   <div class="r">${num(p+"a",i.a)}<select data-p="${p}k">${Object.keys(KINDS).map(k=>`<option value="${k}" ${i.k==k?"selected":""}>${KINDS[k]}</option>`).join("")}</select></div>
+   <div class="r"><span class="mut">Next due</span>${dat(p+"d",i.d)}</div>`;
+   if(i.k=="x")h+=`<div class="r"><span class="mut">Months to save for it</span>${num(p+"m",i.m||1)}</div>`;
+   h+=`<div class="mut">${i.done?"Paid":"Set aside "+R(eq(i))+" per month"}</div></div>`});
+  h+=`<button class="btn" data-add="item">+ Add bill</button></div>
+  <div class="card">${lab("Every month",R(c.cm))}${lab("From 2-month bills",R(c.cb))}${lab("From yearly bills",R(c.cy))}${lab("From one-time bills",R(c.cx))}${lab("<b>Total set-aside</b>","<b>"+R(c.cm+c.cb+c.cy+c.cx)+"</b>")}</div>`}
+ if(t=="cards"){
+  h+=`<h1>Credit cards</h1>`;
+  if(!S.cards.length)h+=`<div class="pill">No cards added. Add each card with its due date and how you pay it.</div>`;
+  S.cards.forEach((k,n)=>{const p="cards."+n+".";
+   h+=`<div class="card"><div class="r">${txt(p+"n",k.n,"Card name")}<button class="x" data-del="cards|${n}" aria-label="Delete card">×</button></div>
+   ${lab("Payment due date",dat(p+"d",k.d))}${lab("This month’s statement",num(p+"stmt",k.stmt))}${lab("Minimum due",num(p+"min",k.min))}
+   ${lab("How I pay",`<select data-p="${p}plan">${Object.keys(PLANS).map(q=>`<option value="${q}" ${k.plan==q?"selected":""}>${PLANS[q]}</option>`).join("")}</select>`)}`;
+   if(k.plan=="emi")h+=lab("EMI per month",num(p+"emiAmt",k.emiAmt))+lab("EMI months left",num(p+"emiLeft",k.emiLeft))+`<div class="pill a">Still to pay on this EMI: about ${R(k.emiAmt*k.emiLeft)}.</div>`;
+   if(k.plan!="full")h+=`<div class="pill w">Paying only the minimum, or carrying a balance, usually costs around 3–4% per month in interest. Check your card’s terms. Paying the full statement avoids it.</div>`;
+   h+=`</div>`});
+  h+=`<div class="card"><button class="btn" data-add="card">+ Add credit card</button><div class="mut">Monthly card payments: <b>${R(c.cc)}</b>. This amount is counted in your fixed payments. Tap “Mark paid” in Payment alerts to move the due date to next month.</div></div>
+  <div class="card"><h2>Card habits</h2><ul><li>Pay the full statement every month and set the due date as an alert.</li><li>If you can’t pay in full, an EMI plan on a card usually costs less than carrying the balance. Compare the rate before you choose.</li><li>Never use a card cash advance for loan EMIs.</li></ul></div>`}
+ if(t=="invest"){
+  h+=`<h1>Invest</h1>`+sipCard(c)+qCard(c)+askCard();h+=`<h2 style="margin:16px 0 8px">Where to start</h2>
+  <div class="card"><h2>In this order</h2><ul>
+  <li><b>Emergency fund.</b> Open a separate savings account (or a liquid fund) and move money there on salary day. Reach 3 months of costs first, then 6.</li>
+  <li><b>Pay off gold, credit card and other costly loans.</b> This is your best “investment” for now. It frees up interest money each month.</li>
+  <li><b>Check your cover.</b> Is your health cover big enough for the family? If anyone depends on your income, add a pure term life plan. Avoid endowment plans and ULIPs.</li>
+  <li><b>Start a small SIP.</b> Open a free account on Zerodha Coin, Groww or MF Central. Choose a direct-plan Nifty 50 index fund, start at ₹1,000–2,000 and raise it every year. Think 7 years or more.</li>
+  <li><b>PPF.</b> Open at SBI or the post office. It’s a 15-year, government-backed, tax-free saving. Check the current rate, since it is reset every quarter.</li>
+  <li><b>Children.</b> If you have a daughter under 10, look at Sukanya Samriddhi at the post office. For other education goals, use the index SIP and PPF.</li>
+  <li><b>Gold.</b> Keep it to 5–10% of your savings, and buy only after gold loans are cleared. Gold ETFs or digital gold let you buy small amounts without making charges.</li></ul></div>
+  <div class="card"><h2>Avoid</h2><ul><li>Borrowing to buy gold or to invest.</li><li>Unregistered chit funds and “double your money” offers.</li><li>Locking all savings where you can’t reach them in an emergency.</li></ul></div>
+  <div class="mut">These are general ideas, not personal financial advice. Check current rates and rules before you invest, and consider speaking to a SEBI-registered advisor.</div>`}
+ if(t=="more"){
+  h+=`<h1>More</h1><div class="card"><h2>Your profile</h2>${lab("Name",txt("name",S.name,"Your name"))}${lab("Monthly take-home salary",num("salary",S.salary))}</div>
+  <div class="card"><h2>Add to your home screen</h2><div class="mut">In Chrome on Android, tap the ⋮ menu, then <b>Add to Home screen</b>. It then opens like an app.</div></div>
+  <div class="card"><h2>Your data</h2><div class="mut">Everything you enter is saved only in this browser on this phone. Nobody else sees it, and clearing browser data will delete it.</div>
+  <div style="margin-top:8px"><button class="btn d" data-a="reset">${confirmReset?"Tap again to erase everything":"Erase all my data"}</button></div></div>`}
+ app.innerHTML=h;if(anim){app.className="in";anim=false}else app.className="";countUp();fab.style.display=S.setup?"":"none";renderSheet();const ae=document.getElementById("aians");if(ae&&aiAns)ae.textContent=aiAns;
+ nav.innerHTML=[["plan","Plan"],["loans","Loans"],["bills","Bills"],["cards","Cards"],["invest","Invest"],["more","More"]].map(x=>`<button data-t="${x[0]}" class="${t==x[0]?"on":""}"><svg viewBox="0 0 24 24">${IC[x[0]]}</svg>${x[1]}</button>`).join("")}
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.c){try{const[k,i]=t.dataset.c.split("|");const o=JSON.parse(localStorage.getItem(k)||"{}");o[i]=t.checked;localStorage.setItem(k,JSON.stringify(o))}catch(x){}return}
+ if(t.dataset.k){S[t.dataset.k]=t.checked;save();render();return}
+ if(t.dataset.p){const p=t.dataset.p.split(".");let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];
+  o[p[p.length-1]]=t.type=="number"?(parseFloat(t.value)||0):t.value;save();render()}});
+document.addEventListener("click",e=>{
+ if(e.target.classList&&e.target.classList.contains("ov")){sh=null;renderSheet();return}
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.t){S.tab=d.t;confirmReset=false;anim=true}
+ else if(d.add){if(d.add=="emi")S.loans.push({n:"New loan",t:"emi",b:0,r:9,e:0,x:0});
+  else if(d.add=="int")S.loans.push({n:"Gold loan",t:"int",b:0,r:9,p:0});
+  else if(d.add=="card")S.cards.push({n:"Credit card",d:"",stmt:0,min:0,plan:"full",emiAmt:0,emiLeft:0});else S.items.push({n:"",a:0,k:"m",d:""})}
+ else if(d.fab){sh="menu";renderSheet();return}
+ else if(d.sh){if(d.sh=="close")sh=null;else if(d.sh=="ok"){doOk();return}else sh=d.sh;renderSheet();return}
+ else if(d.ask){askNow();return}
+ else if(d.fill){aiQ=EX[+d.fill];render();return}
+ else if(d.q){const q=+d.q;if(S.tab!="invest"){S.tab="invest";anim=true;qOpen=q}else qOpen=qOpen==q?-1:q}
+ else if(d.sip){S.sip.amt=sipSuggest(calc())}
+ else if(d.del){const[k,i]=d.del.split("|");S[k].splice(+i,1)}
+ else if(d.pay){const[k,i]=d.pay.split("|"),o=S[k][+i],m=per(k,o);if(m)o.d=adv(o.d,m);else{o.done=true;o.d=""}}
+ else if(d.a=="start"){S.setup=true;S.tab="plan";if(S.spend0>0)S.items.push({n:"Other monthly spending",a:S.spend0,k:"m",d:""});S.spend0=0}
+ else if(d.a=="sample"){S.setup=true;S.loans=JSON.parse(JSON.stringify(SAMPLE.loans));S.items=JSON.parse(JSON.stringify(SAMPLE.items));S.cards=JSON.parse(JSON.stringify(SAMPLE.cards));S.salary=S.salary||50000}
+ else if(d.a=="reset"){if(!confirmReset){confirmReset=true;render();return}
+  try{localStorage.clear()}catch(x){}S=JSON.parse(JSON.stringify(BLANK));confirmReset=false}
+ else return;
+ save();render();scrollTo(0,0)});
+render();
+document.addEventListener("input",e=>{if(e.target.id=="askq")aiQ=e.target.value});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="askq"){aiQ=e.target.value;askNow()}});
+try{if(window.claude)claude.use("sample").then(s=>{AI=s;aiChecked=true;render()}).catch(()=>{aiChecked=true;render()});else aiChecked=true}catch(e){aiChecked=true}
+</script></body></html>
