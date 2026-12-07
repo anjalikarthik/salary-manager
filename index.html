@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Salary Manager</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f3d33">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f3d33%22%2F%3E%3Cpath%20d%3D%22M92%20236L256%20100l164%20136%22%20fill%3D%22none%22%20stroke%3D%22%23e8b95b%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22324%22%20r%3D%22108%22%20fill%3D%22%23e8b95b%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%230f3d33%22%20stroke-width%3D%2215%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M208%20278h96M208%20304h96M224%20278h30c42%200%2042%2056%200%2056h-30M224%20334l66%2052%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 :root{--bg:#f1f4ef;--card:#fff;--ink:#14281f;--mut:#617268;--acc:#0f6b55;--accbg:#dcefe6;--warn:#b3361a;--warnbg:#fbe5df;--amb:#8a5a00;--ambbg:#fbefcf;--line:#dde5de;--hero:#0f3d33;--gold:#e8b95b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -302,4 +305,5 @@ render();
 document.addEventListener("input",e=>{if(e.target.id=="askq")aiQ=e.target.value});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="askq"){aiQ=e.target.value;askNow()}});
 try{if(window.claude)claude.use("sample").then(s=>{AI=s;aiChecked=true;render()}).catch(()=>{aiChecked=true;render()});else aiChecked=true}catch(e){aiChecked=true}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
