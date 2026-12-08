@@ -81,20 +81,23 @@ const R=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const mkey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)};
-const eq=i=>i.done?0:i.k=="m"?i.a:i.k=="b"?i.a/2:i.k=="y"?i.a/12:i.a/Math.max(1,i.m||1);
+const fm=i=>i.k=="x"?0:i.f||(i.k=="b"?2:i.k=="y"?12:1);
+const fl=i=>i.k=="x"?"One-time":fm(i)==1?"Every month":fm(i)==12?"Every 12 months (yearly)":"Every "+fm(i)+" months";
+const FREQ=Array.from({length:12},(_,n)=>`<option value="${n+1}">${n==0?"Every month":n==11?"Every 12 months (yearly)":"Every "+(n+1)+" months"}</option>`).join("")+'<option value="x">One-time</option>';
+const eq=i=>i.done?0:i.k=="x"?i.a/Math.max(1,i.m||1):i.a/fm(i);
 const cardAmt=c=>c.plan=="emi"?c.emiAmt:c.plan=="min"?c.min:c.stmt;
 const iso=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
 const adv=(d,m)=>{const dt=new Date(d+"T00:00");dt.setMonth(dt.getMonth()+m);return iso(dt)};
 const shortD=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 const days=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00")-t)/864e5)};
-const per=(k,o)=>k=="loans"||k=="cards"?1:o.k=="m"?1:o.k=="b"?2:o.k=="y"?12:0;
+const per=(k,o)=>k=="loans"||k=="cards"?1:fm(o);
 function dues(){const o=[];
  S.loans.forEach((l,i)=>{if(l.d)o.push({k:"loans|"+i,n:l.n,a:l.t=="emi"?l.e:l.b*l.r/1200,d:l.d,w:5})});
- S.items.forEach((l,i)=>{if(l.d&&!l.done)o.push({k:"items|"+i,n:l.n||"Bill",a:l.a,d:l.d,w:l.k=="y"?30:l.k=="x"?7:5})});
+ S.items.forEach((l,i)=>{if(l.d&&!l.done)o.push({k:"items|"+i,n:l.n||"Bill",a:l.a,d:l.d,w:fm(l)>=12?30:l.k=="x"?7:fm(l)>=3?10:5})});
  S.cards.forEach((l,i)=>{if(l.d)o.push({k:"cards|"+i,n:l.n,a:cardAmt(l),d:l.d,w:7})});
  o.forEach(x=>x.dd=days(x.d));return o.sort((a,b)=>a.dd-b.dd)}
 function calc(){
- const E=S.loans.filter(l=>l.t=="emi"),G=S.loans.filter(l=>l.t=="int"),K=k=>sum(S.items.filter(i=>i.k==k).map(eq));
+ const E=S.loans.filter(l=>l.t=="emi"),G=S.loans.filter(l=>l.t=="int"),K=k=>sum(S.items.filter(i=>(i.k=="x"?"x":fm(i)==1?"m":fm(i)==12?"y":"b")==k).map(eq));
  const emi=sum(E.map(l=>l.e)),gp=sum(G.map(l=>l.b)),gi=sum(G.map(l=>l.b*l.r/1200)),cm=K("m"),cb=K("b"),cy=K("y"),cx=K("x"),cc=sum(S.cards.map(cardAmt)),
  living=emi+gi+cm+cb+cy+cc,fixed=living+cx;
  return{emi,gp,gi,cm,cb,cy,cx,cc,living,fixed,sur:S.salary-fixed,target:3*living}}
@@ -147,7 +150,7 @@ function renderSheet(){const el=document.getElementById("sheet");if(!sh){el.inne
  let h=`<div class="ov"><div class="sheet"><div class="r"><h2 style="margin:0;flex:1">${sh=="menu"?"What do you want to add?":SH[sh]}</h2><button class="x" data-sh="close" aria-label="Close">×</button></div>`;
  if(sh=="menu")Object.keys(SH).forEach(k=>h+=`<button class="btn o" style="display:block;width:100%;text-align:left;margin:0 0 8px" data-sh="${k}">${SH[k]}</button>`);
  else{
-  if(sh=="bill")h+=fld("f1","Name","text","")+fld("f2","Amount of one bill","number","")+sel("f3","How often",opt(KINDS))+fld("f4","Next due date","date","");
+  if(sh=="bill")h+=fld("f1","Name","text","")+fld("f2","Amount of one bill","number","")+sel("f3","Repeats",FREQ)+fld("f4","Next due date","date","");
   if(sh=="loan")h+=fld("f1","Name","text","")+sel("f3","Type",'<option value="emi">EMI loan (home, car, personal)</option><option value="int">Gold or interest-only loan</option>')+fld("f2","Amount owed","number","")+fld("f5","Interest rate %","number","")+fld("f6","EMI per month (EMI loans)","number","")+fld("f4","Next due date","date","");
   if(sh=="card")h+=fld("f1","Card name","text","")+fld("f2","This month’s statement","number","")+fld("f6","Minimum due","number","")+sel("f3","How I pay",opt(PLANS))+fld("f4","Payment due date","date","");
   if(sh=="spend")h+=fld("f1","What for","text","Other monthly spending")+fld("f2","Amount every month","number","");
@@ -156,7 +159,7 @@ function renderSheet(){const el=document.getElementById("sheet");if(!sh){el.inne
  el.innerHTML=h+`</div></div>`}
 function toast(m){const e=document.getElementById("toast");e.textContent=m;e.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>{e.style.display="none"},1800)}
 function doOk(){const g=i=>{const e=document.getElementById(i);return e?e.value:""},n=i=>parseFloat(g(i))||0;let msg="Added";
- if(sh=="bill"){const k=g("f3");S.items.push({n:g("f1")||"Bill",a:n("f2"),k:k,d:g("f4"),m:k=="x"?3:undefined});S.tab="bills"}
+ if(sh=="bill"){const k=g("f3");S.items.push(k=="x"?{n:g("f1")||"Bill",a:n("f2"),k:"x",d:g("f4"),m:3}:{n:g("f1")||"Bill",a:n("f2"),k:"n",f:+k||1,d:g("f4")});S.tab="bills"}
  else if(sh=="loan"){const t=g("f3");S.loans.push(t=="emi"?{n:g("f1")||"Loan",t:t,b:n("f2"),r:n("f5"),e:n("f6"),x:0,d:g("f4")}:{n:g("f1")||"Gold loan",t:t,b:n("f2"),r:n("f5"),p:0,d:g("f4")});S.tab="loans"}
  else if(sh=="card"){S.cards.push({n:g("f1")||"Credit card",d:g("f4"),stmt:n("f2"),min:n("f6"),plan:g("f3"),emiAmt:0,emiLeft:0});S.tab="cards"}
  else if(sh=="spend"){S.items.push({n:g("f1")||"Spending",a:n("f2"),k:"m",d:""});S.tab="bills"}
@@ -164,7 +167,7 @@ function doOk(){const g=i=>{const e=document.getElementById(i);return e?e.value:
  sh=null;anim=true;save();render();toast(msg)}
 function aiContext(c){const L=S.loans.filter(l=>l.b>0);
  let t="Monthly take-home salary: "+R(S.salary)+"\nFixed payments per month: "+R(c.fixed)+" (loans "+R(c.emi+c.gi)+", credit cards "+R(c.cc)+", bills and set-asides "+R(c.cm+c.cb+c.cy+c.cx)+")\nLeft after fixed payments: "+R(c.sur)+"\nEmergency fund saved: "+R(S.emergency)+" of first target "+R(c.target)+"\nTotal loans owed: "+R(sum(L.map(l=>l.b)))+", highest loan rate: "+(L.length?Math.max(...L.map(l=>l.r))+"%":"none")+"\nSuggested SIP: "+R(sipSuggest(c));
- if(S.aiNames)t+="\nLoans: "+S.loans.map(l=>l.n+" "+R(l.b)+" at "+l.r+"%").join("; ")+"\nBills: "+S.items.map(i=>i.n+" "+R(i.a)+" ("+KINDS[i.k]+")").join("; ")+"\nCards: "+S.cards.map(k=>k.n+" statement "+R(k.stmt)+", pays "+PLANS[k.plan]).join("; ");
+ if(S.aiNames)t+="\nLoans: "+S.loans.map(l=>l.n+" "+R(l.b)+" at "+l.r+"%").join("; ")+"\nBills: "+S.items.map(i=>i.n+" "+R(i.a)+" ("+fl(i)+")").join("; ")+"\nCards: "+S.cards.map(k=>k.n+" statement "+R(k.stmt)+", pays "+PLANS[k.plan]).join("; ");
  return t}
 async function askNow(){const c=calc();if(!aiQ.trim()||aiBusy||!AI)return;aiBusy=true;aiAns="";render();
  const prompt="You are a careful, friendly money helper for an Indian family. Use only the figures below. Amounts are in rupees. Answer in the same language as the question, in plain words, in under 150 words, with 2 to 4 short practical steps. Do not promise returns and do not recommend specific fund brands. If the question is not about money, say so politely.\n\nFigures:\n"+aiContext(c)+"\n\nQuestion: "+aiQ;
@@ -211,7 +214,7 @@ function render(){
    h+=`<div class="card"><h2>${st}</h2><div class="mut">${why}</div>`;
    al.forEach(a=>h+=lab(a[0]+" ("+a[1]*100+"%)"+(/^SIP/.test(a[0])?` <button class="btn sm o" data-q="0">Plan SIP</button>`:""),"<b>"+R(c.sur*a[1])+"</b>"));h+=`</div>`}
   const mk="chk-"+mkey();let ck={};try{ck=JSON.parse(localStorage.getItem(mk)||"{}")}catch(e){}
-  const list=[["Loan EMIs",c.emi],["Gold loan interest",c.gi],["Credit card payments",c.cc],["Monthly bills",c.cm],["Set aside: bills every 2 months",c.cb],["Set aside: yearly insurance",c.cy],["Set aside: one-time bills",c.cx]].filter(l=>l[1]>0);
+  const list=[["Loan EMIs",c.emi],["Gold loan interest",c.gi],["Credit card payments",c.cc],["Monthly bills",c.cm],["Set aside: bills every 2 to 11 months",c.cb],["Set aside: yearly insurance",c.cy],["Set aside: one-time bills",c.cx]].filter(l=>l[1]>0);
   h+=`<div class="card"><h2>Salary-day checklist</h2><div class="mut">Tick each item as you pay it. Resets every month.</div>`;
   list.forEach((l,i)=>h+=`<div class="row"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-c="${mk}|${l[0]}" ${ck[l[0]]?"checked":""}>${l[0]}</label><b>${R(l[1])}</b></div>`);
   h+=list.length?"":`<div class="mut">Add your loans, bills and cards to see the checklist.</div>`;h+=`</div>`+askCard()}}
@@ -233,16 +236,16 @@ function render(){
   <div class="mut">An EMI loan has a fixed monthly instalment (home, car, personal). A gold loan usually charges interest each month and repays the principal later. Use the rate on your loan paper. Repo-linked home loan rates change when the RBI changes the repo rate, so update the rate then.</div></div>
   <div class="card"><h2>Which to pay first?</h2><ul><li>Pay gold and other high-rate loans first.</li><li>Then prepay the home loan, since the interest you save is guaranteed.</li><li>Under the old tax regime, home loan interest (up to ₹2 lakh) and principal (within the ₹1.5 lakh 80C limit) give tax relief. Check with a CA.</li></ul><button class="btn sm o" data-q="1" style="margin-top:8px">Prepay loan or start SIP?</button></div>`}
  if(t=="bills"){
-  h+=`<h1>Bills and insurance</h1><div class="pill">Enter <b>one bill</b> and how often it comes. Add the next due date to get alerts. Insurance renewals (health, car, bike, scooter) go here as “Every year”.</div><div class="card">`;
+  h+=`<h1>Bills and insurance</h1><div class="pill">Enter the amount of <b>one bill</b> and choose how often it repeats, from every month to every 12 months. A school term fee paid 4 times a year repeats every 3 months. Add the next due date to get alerts. Insurance renewals (health, car, bike, scooter) are “Every 12 months”.</div><div class="card">`;
   if(!S.items.length)h+=`<div class="mut">No bills yet. Add your first one below.</div>`;
   S.items.forEach((i,n)=>{const p="items."+n+".";
    h+=`<div class="it"><div class="r">${txt(p+"n",i.n,"Bill name")}<button class="x" data-del="items|${n}" aria-label="Delete bill">×</button></div>
-   <div class="r">${num(p+"a",i.a)}<select data-p="${p}k">${Object.keys(KINDS).map(k=>`<option value="${k}" ${i.k==k?"selected":""}>${KINDS[k]}</option>`).join("")}</select></div>
+   <div class="r">${num(p+"a",i.a)}<select data-fr="${n}">${FREQ.replace('value="'+(i.k=="x"?"x":fm(i))+'"','value="'+(i.k=="x"?"x":fm(i))+'" selected')}</select></div>
    <div class="r"><span class="mut">Next due</span>${dat(p+"d",i.d)}</div>`;
    if(i.k=="x")h+=`<div class="r"><span class="mut">Months to save for it</span>${num(p+"m",i.m||1)}</div>`;
    h+=`<div class="mut">${i.done?"Paid":"Set aside "+R(eq(i))+" per month"}</div></div>`});
   h+=`<button class="btn" data-add="item">+ Add bill</button></div>
-  <div class="card">${lab("Every month",R(c.cm))}${lab("From 2-month bills",R(c.cb))}${lab("From yearly bills",R(c.cy))}${lab("From one-time bills",R(c.cx))}${lab("<b>Total set-aside</b>","<b>"+R(c.cm+c.cb+c.cy+c.cx)+"</b>")}</div>`}
+  <div class="card">${lab("Every month",R(c.cm))}${lab("From 2 to 11-month bills",R(c.cb))}${lab("From yearly bills",R(c.cy))}${lab("From one-time bills",R(c.cx))}${lab("<b>Total set-aside</b>","<b>"+R(c.cm+c.cb+c.cy+c.cx)+"</b>")}</div>`}
  if(t=="cards"){
   h+=`<h1>Credit cards</h1>`;
   if(!S.cards.length)h+=`<div class="pill">No cards added. Add each card with its due date and how you pay it.</div>`;
@@ -277,6 +280,7 @@ function render(){
 document.addEventListener("change",e=>{
  const t=e.target;
  if(t.dataset.c){try{const[k,i]=t.dataset.c.split("|");const o=JSON.parse(localStorage.getItem(k)||"{}");o[i]=t.checked;localStorage.setItem(k,JSON.stringify(o))}catch(x){}return}
+ if(t.dataset.fr){const o=S.items[+t.dataset.fr];if(t.value=="x"){o.k="x";o.m=o.m||3}else{o.k="n";o.f=+t.value}save();render();return}
  if(t.dataset.k){S[t.dataset.k]=t.checked;save();render();return}
  if(t.dataset.p){const p=t.dataset.p.split(".");let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];
   o[p[p.length-1]]=t.type=="number"?(parseFloat(t.value)||0):t.value;save();render()}});
